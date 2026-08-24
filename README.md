@@ -56,6 +56,16 @@ Or with URL variable:
 make upload-gd URL='https://drive.google.com/file/d/FILE_ID/view'
 ```
 
+After downloading, `make upload-gd` displays the local filename and file size. After a successful R2 upload, it removes the downloaded local file. If the upload fails, the local file is kept so it can be retried.
+
+### Show R2 Usage
+
+Display the total number of objects and total storage used by the configured bucket:
+
+```bash
+make usage
+```
+
 ## Commands
 
 | Command | Description |
@@ -63,6 +73,7 @@ make upload-gd URL='https://drive.google.com/file/d/FILE_ID/view'
 | `make install` | Install Python dependencies |
 | `make upload ./file` | Upload local file to R2 |
 | `make upload-gd 'URL'` | Download from Google Drive and upload to R2 |
+| `make usage` | Show total objects and storage used in R2 |
 | `make help` | Show available commands |
 
 ## Requirements

@@ -1,4 +1,4 @@
-.PHONY: help install upload upload-gd
+.PHONY: help install upload upload-gd usage
 
 # Auto-load .env file
 -include .env
@@ -19,6 +19,7 @@ help:
 	@echo "make install              - Install dependencies"
 	@echo "make upload               - Upload local file"
 	@echo "make upload-gd            - Download from Google Drive and upload to R2"
+	@echo "make usage               - Show total R2 bucket usage"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make upload ./file.mp4"
@@ -66,8 +67,27 @@ upload-gd:
 		echo "Error: Download did not report an output file"; \
 		exit 1; \
 	fi; \
+	if [ ! -f "$$filename" ]; then \
+		echo "Error: Downloaded file not found: $$filename"; \
+		exit 1; \
+	fi; \
+	filesize=$$(stat -c '%s' -- "$$filename"); \
+	echo "Downloaded file: $$filename"; \
+	echo "File size: $$filesize bytes ($$(numfmt --to=iec -- "$$filesize"))"; \
 	echo "Uploading to R2..."; \
-	python r2_upload.py "$$filename" \
+	if python r2_upload.py "$$filename" \
+		--endpoint "$(R2_ENDPOINT)" \
+		--access-key "$(R2_ACCESS_KEY)" \
+		--secret-key "$(R2_SECRET_KEY)" \
+		--bucket "$(R2_BUCKET)"; then \
+		echo "Removing local file $$filename..."; \
+		rm -- "$$filename"; \
+	else \
+		exit 1; \
+	fi
+
+usage:
+	@python r2_usage.py \
 		--endpoint "$(R2_ENDPOINT)" \
 		--access-key "$(R2_ACCESS_KEY)" \
 		--secret-key "$(R2_SECRET_KEY)" \
